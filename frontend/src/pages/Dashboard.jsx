@@ -1,107 +1,85 @@
-import { useAuth } from '../context/AuthContext';
-import { useNavigate } from 'react-router-dom';
-import toast from 'react-hot-toast';
+import { useNavigate } from "react-router-dom";
+import Layout from "../components/Layout";
+import { useAuth } from "../context/AuthContext";
 
-const navItems = [
-  { label: 'Overview',     icon: '⬛', path: '/dashboard' },
-  { label: 'Transactions', icon: '⬛', path: '/transactions' },
-  { label: 'Budgets',      icon: '⬛', path: '/budgets' },
-  { label: 'Accounts',     icon: '⬛', path: '/accounts' },
-  { label: 'Investments',  icon: '⬛', path: '/investments' },
+const quotes = [
+  "A budget is telling your money where to go instead of wondering where it went.",
+  "Financial freedom is available to those who learn about it and work for it.",
+  "Do not save what is left after spending, but spend what is left after saving.",
+  "The secret to wealth is simple: find a way to do more for others than anyone else does.",
+  "It's not how much money you make, but how much money you keep.",
 ];
 
+const randomQuote = quotes[Math.floor(Math.random() * quotes.length)];
+
 export default function Dashboard() {
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   const navigate = useNavigate();
 
-  const handleLogout = () => {
-    logout();
-    toast.success('Logged out successfully.');
-    navigate('/login');
-  };
+  const cards = [
+    {
+      icon: "🏦",
+      label: "Accounts",
+      description: "View and manage your connected bank accounts",
+      path: "/accounts",
+      bg: "bg-blue-50",
+      border: "border-blue-200",
+    },
+    {
+      icon: "💳",
+      label: "Transactions",
+      description: "Browse and search your recent transactions",
+      path: "/transactions",
+      bg: "bg-green-50",
+      border: "border-green-200",
+    },
+    {
+      icon: "📊",
+      label: "Budgets",
+      description: "Set and track your monthly budgets",
+      path: "/budgets",
+      bg: "bg-purple-50",
+      border: "border-purple-200",
+    },
+  ];
 
   return (
-    <div className="flex h-screen bg-gray-50 overflow-hidden">
-      {/* Sidebar */}
-      <aside className="w-60 bg-white border-r border-gray-100 flex flex-col">
-        {/* Logo */}
-        <div className="px-6 py-5 border-b border-gray-100">
-          <h1 className="text-xl font-medium text-gray-900">
-            Fin<span className="text-brand-400">view</span>
+    <Layout>
+      <div className="max-w-3xl mx-auto">
+
+        {/* Welcome */}
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold text-gray-900">
+            Welcome back{user?.name ? `, ${user.name}` : ""} 👋
           </h1>
+          <p className="text-gray-500 mt-1 text-sm">
+            Here's your financial overview
+          </p>
         </div>
 
-        {/* Nav links */}
-        <nav className="flex-1 px-3 py-4 space-y-1">
-          {navItems.map((item) => (
+        {/* Quote Card */}
+        <div className="bg-brand-400 text-white rounded-xl p-6 mb-8 shadow">
+          <p className="text-xs uppercase tracking-widest opacity-75 mb-2">💡 Quote of the day</p>
+          <p className="text-lg font-medium leading-relaxed">"{randomQuote}"</p>
+        </div>
+
+        {/* Navigation Cards */}
+        <h2 className="text-lg font-semibold text-gray-700 mb-4">Quick Navigation</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          {cards.map(({ icon, label, description, path, bg, border }) => (
             <button
-              key={item.label}
-              onClick={() => navigate(item.path)}
-              className="w-full text-left px-3 py-2.5 rounded-lg text-sm text-gray-600 hover:bg-gray-50 hover:text-gray-900 transition-colors flex items-center gap-3"
+              key={path}
+              onClick={() => navigate(path)}
+              className={`${bg} border ${border} rounded-xl p-5 text-left hover:shadow-md transition`}
             >
-              <span className="text-xs opacity-40">{item.icon}</span>
-              {item.label}
+              <div className="text-3xl mb-3">{icon}</div>
+              <p className="font-semibold text-gray-800">{label}</p>
+              <p className="text-sm text-gray-500 mt-1">{description}</p>
             </button>
           ))}
-        </nav>
-
-        {/* User footer */}
-        <div className="px-4 py-4 border-t border-gray-100">
-          <div className="flex items-center gap-3 mb-3">
-            <div className="w-8 h-8 rounded-full bg-brand-50 flex items-center justify-center text-brand-600 text-xs font-medium">
-              {user?.name?.charAt(0).toUpperCase()}
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-gray-800 truncate">{user?.name}</p>
-              <p className="text-xs text-gray-400 truncate">{user?.email}</p>
-            </div>
-          </div>
-          <button
-            onClick={handleLogout}
-            className="w-full text-left text-xs text-gray-400 hover:text-red-500 px-1 py-1 transition-colors"
-          >
-            Sign out
-          </button>
         </div>
-      </aside>
 
-      {/* Main content area */}
-      <main className="flex-1 overflow-auto p-8">
-        <div className="max-w-5xl mx-auto">
-          <div className="mb-8">
-            <h2 className="text-2xl font-medium text-gray-900">
-              Good morning, {user?.name?.split(' ')[0]} 👋
-            </h2>
-            <p className="text-gray-500 mt-1 text-sm">Here's your financial overview</p>
-          </div>
-
-          {/* Placeholder metric cards */}
-          <div className="grid grid-cols-4 gap-4 mb-8">
-            {[
-              { label: 'Net worth',     value: '—',   sub: 'Link accounts to start' },
-              { label: 'Monthly spend', value: '—',   sub: 'No data yet' },
-              { label: 'Savings rate',  value: '—',   sub: 'No data yet' },
-              { label: 'Accounts',      value: '0',   sub: 'Add your first account' },
-            ].map((card) => (
-              <div key={card.label} className="card p-5">
-                <p className="text-xs text-gray-400 uppercase tracking-wide mb-2">{card.label}</p>
-                <p className="text-2xl font-medium font-mono text-gray-900">{card.value}</p>
-                <p className="text-xs text-gray-400 mt-1">{card.sub}</p>
-              </div>
-            ))}
-          </div>
-
-          {/* Prompt to connect bank */}
-          <div className="card p-8 text-center border-dashed">
-            <p className="text-gray-400 text-sm mb-4">
-              Connect your bank accounts via Plaid to see your full financial picture
-            </p>
-            <button className="btn-primary" style={{ width: 'auto', padding: '0.625rem 1.5rem' }}>
-              Connect a bank account
-            </button>
-          </div>
-        </div>
-      </main>
-    </div>
+      </div>
+    </Layout>
   );
 }

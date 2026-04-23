@@ -31,8 +31,7 @@ export default function Register() {
 
   try {
     console.log("CALLING REGISTER API");
-
-    await register(form.name, form.email, form.password);
+await register(form.name, form.email, form.password);
 
     console.log("REGISTER SUCCESS"); 
 

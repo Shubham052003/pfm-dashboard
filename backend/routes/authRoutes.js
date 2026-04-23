@@ -1,17 +1,20 @@
-const express = require('express');
+const express = require("express");
 const router = express.Router();
+const { protect } = require("../middleware/authMiddleware");
 
 const {
   register,
   login,
   getMe
-} = require('../controllers/authController');
+} = require("../controllers/authController");
 
-// POST API
-router.post('/register', register);
-router.post('/login', login);
+// Register
+router.post("/register", register);
 
-// GET API
-router.get('/me', getMe);
+// Login
+router.post("/login", login);
+
+// Get current user
+router.get("/me", getMe);
 
 module.exports = router;

@@ -18,16 +18,22 @@ export const AuthProvider = ({ children }) => {
     }
   }, []);
 
-  const fetchUser = async () => {
-    try {
-      const { data } = await api.get('/api/auth/me');
-      setUser(data.user);
-    } catch {
+ const fetchUser = async () => {
+  try {
+    const { data } = await api.get('/api/auth/me');
+    setUser(data.user);
+  } catch (err) {
+    console.log("Fetch user error:", err.response?.status);
+
+    // ✅ ONLY logout if token is invalid
+    if (err.response?.status === 401) {
       localStorage.removeItem('pfm_token');
-    } finally {
-      setLoading(false);
+      setUser(null);
     }
-  };
+  } finally {
+    setLoading(false);
+  }
+};
 
   const login = async (email, password) => {
     const { data } = await api.post('/api/auth/login', { email, password });
@@ -36,14 +42,13 @@ export const AuthProvider = ({ children }) => {
     return data;
   };
 
-  const register = async (name, email, password) => {
-  const res = await axios.post('http://localhost:5000/api/auth/register', {
-    name,
-    email,
-    password
-  });
+  // plain axios, not your custom `api`
 
-  return res.data; // 🔥 IMPORTANT
+const register = async (name, email, password) => {
+  const res = await axios.post('http://localhost:5000/api/auth/register', {
+    name, email, password
+  });
+  return res.data;
 };
 
   const logout = () => {
